@@ -1,0 +1,38 @@
+# EHU values opentelemetry-collector gateway PRE.
+
+namespaceOverride: "argocd"
+
+config:
+  exporters:
+    otlp_http/loki:
+      endpoint: "http://loki-gateway.observability.svc.cluster.local/otlp"
+    otlp_grpc/jaeger:
+      endpoint: "jaeger.observability.svc.cluster.local:4317"
+extraEnvs:
+  - name: K8S_CLUSTER_NAME
+    value: "kind-kind"
+  - name: KUBE_NODE_NAME
+    valueFrom:
+      fieldRef:
+        fieldPath: spec.nodeName
+  - name: KUBE_NODE_IP
+    valueFrom:
+      fieldRef:
+        fieldPath: status.hostIP
+  - name: KUBE_POD_IP
+    valueFrom:
+      fieldRef:
+        fieldPath: status.podIP
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 400Mi
+  limits:
+    # cpu: 200m
+    memory: 1Gi
+
+additionalLabels:
+  stage: upandrunning
+
+replicaCount: 1
